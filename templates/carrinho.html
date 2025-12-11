@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Seu Carrinho</h1>
+
+{% if itens and itens|length > 0 %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="py-2 px-4 border-b text-left">Produto</th>
+                    <th class="py-2 px-4 border-b text-left">Preço</th>
+                    <th class="py-2 px-4 border-b text-left">Quantidade</th>
+                    <th class="py-2 px-4 border-b text-left">Subtotal</th>
+                    <th class="py-2 px-4 border-b text-left">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itens %}
+                <tr class="hover:bg-gray-50">
+                    <td class="py-2 px-4 border-b">{{ item.nome }}</td>
+                    <td class="py-2 px-4 border-b">R$ {{ "%.2f"|format(item.preco) }}</td>
+                    <td class="py-2 px-4 border-b">
+                        <!-- Form para atualizar quantidade -->
+                        <form action="{{ url_for('atualizar_quantidade', produto_id=item.id) }}" method="post" class="flex items-center gap-2">
+                            <input type="number" name="quantidade" min="1" value="{{ item.quantidade }}" class="w-20 px-2 py-1 border rounded text-center" />
+                            <button type="submit" class="bg-gray-700 text-white px-3 py-1 rounded hover:bg-gray-800 transition">Atualizar</button>
+                        </form>
+                    </td>
+                    <td class="py-2 px-4 border-b">R$ {{ "%.2f"|format(item.subtotal) }}</td>
+                    <td class="py-2 px-4 border-b">
+                        <form action="{{ url_for('remover_do_carrinho', produto_id=item.id) }}" method="post" class="inline">
+                            <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded transition">Remover</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between">
+        <h3 class="text-xl font-semibold">Total: R$ {{ "%.2f"|format(total) }}</h3>
+
+        <div class="flex gap-3">
+            <form action="{{ url_for('limpar_carrinho') }}" method="post">
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded transition">Limpar Carrinho</button>
+            </form>
+            <a href="{{ url_for('index') }}" class="inline-block bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition">Continuar comprando</a>
+        </div>
+    </div>
+
+{% else %}
+    <p class="text-gray-600">Seu carrinho está vazio.</p>
+    <a href="{{ url_for('index') }}" class="inline-block mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition">Ir para produtos</a>
+{% endif %}
+
+{% endblock %}

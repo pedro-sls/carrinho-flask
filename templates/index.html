@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">Lista de Produtos</h1>
+
+    <!-- Filtro por categoria -->
+    <form method="get" class="mb-6">
+        <label for="categoria" class="mr-2 font-medium">Filtrar por categoria:</label>
+        <select name="categoria" id="categoria" onchange="this.form.submit()" class="border px-2 py-1 rounded">
+            {% for cat in categorias %}
+                <option value="{{ cat }}" {% if categoria_selecionada == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="ml-2 bg-blue-600 text-white px-3 py-1 rounded">Aplicar</button></noscript>
+    </form>
+
+    <!-- Grid de produtos -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for produto in produtos.values() %}
+        <div class="bg-white rounded-lg shadow-md p-6 flex flex-col items-center">
+            <img src="{{ produto.imagem_url }}" alt="{{ produto.nome }}" class="w-32 h-32 object-cover mb-4 rounded">
+            <h2 class="text-xl font-semibold mb-2">{{ produto.nome }}</h2>
+            <p class="text-gray-700 mb-2">R$ {{ "%.2f"|format(produto.preco) }}</p>
+            <p class="text-sm text-gray-500 mb-2">Categoria: {{ produto.categoria }}</p>
+
+            <!-- Form com campo quantidade -->
+            <form action="{{ url_for('adicionar_ao_carrinho', produto_id=produto.id) }}" method="post" class="w-full">
+                <div class="flex items-center justify-center gap-2">
+                    <input type="number" name="quantidade" min="1" value="1" class="w-20 px-2 py-1 border rounded text-center" />
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                        Adicionar
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
